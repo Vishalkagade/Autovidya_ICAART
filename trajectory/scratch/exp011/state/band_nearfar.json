@@ -1,0 +1,112 @@
+{
+  "42": {
+    "band_drop_far": {
+      "map50": 0.29549949707693457,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 78553,
+        "band_near_empty": 311939,
+        "band_far_empty": 1880868
+      }
+    },
+    "band_drop_near": {
+      "map50": 0.2884899469700328,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 78553,
+        "band_near_empty": 311939,
+        "band_far_empty": 1880868
+      }
+    }
+  },
+  "123": {
+    "band_drop_far": {
+      "map50": 0.2965112010164244,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79449,
+        "band_near_empty": 316967,
+        "band_far_empty": 1874944
+      }
+    },
+    "band_drop_near": {
+      "map50": 0.2879186045474619,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79449,
+        "band_near_empty": 316967,
+        "band_far_empty": 1874944
+      }
+    }
+  },
+  "7": {
+    "band_drop_far": {
+      "map50": 0.2914145132862591,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79489,
+        "band_near_empty": 337320,
+        "band_far_empty": 1854551
+      }
+    },
+    "band_drop_near": {
+      "map50": 0.283974650164966,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79489,
+        "band_near_empty": 337320,
+        "band_far_empty": 1854551
+      }
+    }
+  },
+  "1000": {
+    "band_drop_far": {
+      "map50": 0.2933329298289674,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79259,
+        "band_near_empty": 323878,
+        "band_far_empty": 1868223
+      }
+    },
+    "band_drop_near": {
+      "map50": 0.2851364539504644,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 79259,
+        "band_near_empty": 323878,
+        "band_far_empty": 1868223
+      }
+    }
+  },
+  "2000": {
+    "band_drop_far": {
+      "map50": 0.29204375571220875,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 78476,
+        "band_near_empty": 319493,
+        "band_far_empty": 1873391
+      }
+    },
+    "band_drop_near": {
+      "map50": 0.28439475210071513,
+      "stats": {
+        "images": 2158,
+        "band": 2271360,
+        "band_gt": 78476,
+        "band_near_empty": 319493,
+        "band_far_empty": 1873391
+      }
+    }
+  }
+}

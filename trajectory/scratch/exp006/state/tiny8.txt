@@ -1,0 +1,8 @@
+<DATASET_ROOT>/VisDrone/images/train/0000002_00005_d_0000014.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000002_00448_d_0000015.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000003_00231_d_0000016.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000007_04999_d_0000036.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000007_05499_d_0000037.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000007_05999_d_0000038.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000008_00889_d_0000039.jpg
+<DATASET_ROOT>/VisDrone/images/train/0000008_01999_d_0000040.jpg

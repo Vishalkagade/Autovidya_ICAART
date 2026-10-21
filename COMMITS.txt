@@ -1,0 +1,453 @@
+# Commit log of the trajectory (date, hash, message). Author names and commit trailers removed for review.
+# One commit per experiment carries the verdict in its message. Later refinement commits (not part of the paper) are omitted.
+
+2026-08-21  3e517f9
+chore: init VisDrone trajectory repo
+Carries standing orders from autovidya_v5. Frozen eval set: val+test-dev (2,158 images), user decision 2026-08-21.
+
+
+2026-08-21  135fe1e
+feat: instantiate AutoVidya harness for YOLO26n + VisDrone from scratch
+Scaffold mirrors autovidya_v5 (core/ copied frozen); adapter, protocol docs,
+and pipeline adapted to VisDrone with v5's paid-for lessons baked in:
+first-S2-seed screen (S1 retired as non-predictive), SurgeryTrainer mandatory,
+aux_objective driver-side only, per-image predict for the unit metric.
+
+Dataset locks rendered + fingerprinted (visdrone_manifest.json): train 6,471,
+FROZEN eval = val + test-dev 2,158, val500 P12 subset, nc=10 model yaml
+(2.5077M params, build-verified). Smoke test passes incl. --with-yolo.
+
+
+2026-08-21  4e2d4c3
+feat: seal inherited COCO-2k scientific results until P0 completes
+Anti-anchoring split (user-authorized): scientific v5 results move from
+insights.md to trajectory/inherited_v5_scientific.md, unreadable until
+baseline.json's candidate failure modes are committed — the exp000
+diagnosing session must not carry the COCO failure-mode narrative.
+Operational + methodology lessons stay active from day one. P0, guard
+rails, and reading order updated accordingly.
+
+
+2026-09-07  ce8aea8
+feat: adopt Tier-1 harness-review amendments; lock eval checkpoint to last.pt
+From the working-harness review (trajectory/scratch/protocol_review_2026-08-21.md,
+user-approved): proposal tournament + family-diversity rule (pre-P8),
+multi-metric scoreboard in index.json, FPR/A-A audit in P12, tiny-overfit
+probe + driver dry-run practices, pre-registered futility stop after seed
+123 (enforced in pipeline.sh).
+
+Eval checkpoint locked to last.pt (Tier-3, pre-registered before exp000):
+best.pt selection scores on val500, which overlaps the frozen eval (23%) —
+evaluating last.pt removes checkpoint selection entirely. Adapter, pipeline,
+and docs updated.
+
+
+2026-09-07  ba16b3f
+feat: exp000 driver + self-starting job chain, ready to submit
+Vanilla baseline calibration + diagnosis: 200-epoch budget probe with a
+pre-registered budget rule (97%-of-smoothed-peak, s2 in [60,150]), S2 legs
+on working + sealed seeds, per-unit F1 on the frozen eval from last.pt,
+diagnostics, write-once calibration.json, pre-registered instrument check.
+Idempotent chain (run_exp000.sh) resumes across resubmissions. Driver
+selftest (budget-rule pins + lock-file wiring) passes on the login node.
+
+Submit with: sbatch trajectory/scratch/exp000/run_exp000.sh
+
+
+2026-09-07  6426474
+feat: move compute to local RTX 4090; confirmation adds normal-object no-regression bar
+User decisions 2026-09-07, all before any run existed:
+- Confirmation strategy: SKU-110K (win) + Pascal VOC (no-regression bar)
+  instead of two small-object sets.
+- AMP=True (Tier-3 flip; the False lock was a cluster constraint).
+- Up to two concurrent trainings on the local GPU; cache=ram.
+- Sealed seeds 1000/2000 deferred until a Provisional Winner needs P11;
+  assemble tolerates their absence.
+- Paths derived from file location (VISDRONE_ROOT env for the setup
+  script); run_exp000_local.sh = same state files as the sbatch chain.
+- Dataset re-rendered locally: label and model-yaml sha256 match the
+  cluster manifest byte-for-byte; list hashes differ by absolute path only.
+- ultralytics 8.4.23 @ b10fa7be2 editable in ../ultralytics_src (matches
+  cluster provenance).
+
+
+2026-09-08  ea88c8a
+exp000: vanilla baseline calibration + diagnosis — Reject
+Phase-0 complete on the local RTX 4090 (7.5 GPU-h). Pre-registered budget
+rule -> s2=80, s1=30. S2 mAP50 42/123/7 = 0.2697/0.2733/0.2683, floor 0.0050,
+relative floor 0.018; per-unit degeneracy 1.5-1.7%. Instrument check PASS.
+
+baseline.json candidate failure modes (measured on the frozen eval):
+fm_small_gt_missed, fm_dense_scene_f1_collapse, fm_sibling_class_confusion.
+
+'Reject' is the schema-forced vocabulary value for a baseline (delta = 0,
+effect absent); family=baseline, site=null keeps it out of P2/P3 counts.
+Sealed seeds 1000/2000 deferred until a Provisional Winner needs P11.
+P0 seal breach by the diagnosing session logged in the record and cwm.
+ins_001 (ultralytics AP interpolation phantom term), ins_002 (instrument
+headroom) added.
+
+
+2026-09-08  5491850
+feat: exp001 P2 evidence fusion — tournament, prereg, driver, gates passed, ready to run
+Tournament (6 candidates, fixed criteria) -> C1 P2 evidence fusion (stock
+yolo26-p2 head, nc=10): +10,652 params, 1.5x forward. Hypothesis test of
+ins_v5_p3_fusion_locally_optimal AND positive control for harness
+sensitivity. Control: two 1x1 convs at stride 8 after head layer 16
+(+10,528 params, 0.99x), no stride-4 route.
+Pre-registered: kill bar -0.005 @seed42, futility -0.005 two-seed mean,
+P9 gate +0.005, discriminator small_recall >= +0.05 on every seed.
+Gates: dryrun PASS, gradcheck PASS (P2 layers receive grads), tinyprobe
+PASS (ratio 1.16). scripts/pipeline_local.sh = local twin of pipeline.sh.
+Standing order added: autonomous operation (user, 2026-09-08).
+
+
+2026-09-08  873912c
+feat: exp001 classify script; baseline per-scale recall for all working seeds
+
+
+2026-09-08  b015927
+fix: expandable CUDA segments in local pipeline (P2 assigner OOM fallback was CPU-bound)
+
+
+2026-09-09  cd7092d
+exp001: P2 evidence fusion — Provisional Winner
+Screen PROMOTE (+0.0187 @42), futility GO, P9 gate OPEN (+0.0151 = 3.0x floor).
+Control (two 1x1 convs at stride 8, +10,528 params): -0.0015 vs baseline,
+per-unit p=0.68 (first A/A audit point: no false positive).
+P10 vs baseline: +0.0099 F1/unit, CI [+0.0077,+0.0122], p=5e-24, all seeds +.
+P10 vs control:  +0.0099, CI [+0.0076,+0.0121], p=2e-23, all seeds +.
+Discriminator (small recall@.25 >= +0.05) FAILED on all seeds although small-
+class AP50 rose ~+0.03 -> instrument mis-specified (ins_004); evidence-fusion
+account not credited by this record per prereg.
+Compute: mechanism 3.0x baseline wall-clock at +0.4% params (ins_005).
+P11 next: sealed seeds 1000/2000 (baseline legs deferred from exp000 run now);
+control need not replicate (mech-control 3.3x floor).
+
+
+2026-09-09  b158af7
+feat: exp002 divisive normalization — tournament, prereg, driver (surgery trainer), gates
+Tournament refresh after exp001: C2 divisive normalization (lateral-
+inhibition family, head.detect) chosen over C12 Horvitz-Thompson
+reweighting (P8-weak) and C3 ECOC. Module DivNorm (276 params, self-check),
+control = adapter GenericResidualConv on one2one_cv3 (282 params, 1.02x).
+Gates: dryrun PASS, gradcheck PASS; surgery verified on trainer.model+EMA in
+the tiny probe before it hit CUDA OOM (GPU shared with P11) — the probe
+reruns via launch_after_p11.sh, which then starts the exp002 pipeline.
+Discriminators pre-registered (ins_004): D1 duplicate fraction must fall,
+D2 dense-scene F1 must rise, on every seed. Baseline dup_frac 0.084-0.087.
+
+
+2026-09-09  ebf67fc
+exp001: P2 evidence fusion — Winner
+P11 sealed-seed replication PASSED: seeds 1000/2000 = +0.0199/+0.0160 mAP50
+(4.0x/3.2x floor), same direction as all three working seeds.
+Combined five-seed per-unit test vs baseline: +0.0112 F1/unit,
+CI [+0.0094,+0.0131], p=7e-41; vs control (working seeds, control margin
+3.3x floor -> replication not required): CI [+0.0076,+0.0121].
+Sealed-seed baseline legs (0.2693/0.2689) land inside the working-seed
+spread; five-seed baseline range 0.0050 = the calibrated floor.
+ins_003 -> stale, superseded by ins_006. Total exp001 cost 27.6 GPU-h.
+Claim: a VisDrone Winner; cross-dataset confirmation track still open.
+
+
+2026-09-09  37df553
+exp002: divisive normalization — Op-Fail
+Misconfiguration: surround kernel unconstrained in sign -> negative weights
+-> log(sigma + pooled) NaN at epoch ~33 under AMP -> weights corrupted
+(val500 mAP50 0.243 @30 tracking baseline 0.241, then 0.0 / 0.057).
+Mechanism as defined (non-negative pooling) never ran. Regret 0.9 GPU-h.
+Fix in DivNorm: w = softplus(w_raw), float32 normalisation under autocast,
+adversarial-parameter self-check. Replay as exp003; P4 not consumed.
+ins_007 added.
+
+
+2026-09-09  717aaa0
+feat: exp003 = replay of exp002 with constrained DivNorm; gates passed
+DivNorm: non-negative surround (softplus), fp32 normalisation with explicit
+parameter casts (validator runs the model in half). dryrun PASS (276 vs 282
+params), gradcheck PASS, tinyprobe PASS (ratio 0.99; surgery verified on
+trainer.model + EMA). Prereg identical to exp002 plus replay note.
+
+
+2026-09-09  6adb7f4
+exp003: divisive normalization — Reject
+Seed deltas +0.0014/-0.0028/+0.0013 mAP50 (mean -0.00004); per-unit F1
+-0.0011, CI [-0.0031,+0.0010], p=0.51. P9 gate SHUT, control not spent.
+Discriminator D1 (duplicate fraction falls) PASSED on all seeds; D2 (dense-
+scene F1 rises) FAILED on 2/3. The mechanism does what it claims and it
+does not matter: duplicates are not the dense-scene bottleneck (ins_008).
+P2 ledger: lateral-inhibition @ head.detect = 1 failure. 2.4 GPU-h.
+
+
+2026-09-09  4deb850
+feat: exp004 Horvitz-Thompson loss reweighting — tournament, prereg, driver, gates passed
+Tournament after exp003: C12 HT detection-probability reweighting
+(statistical ecology; family estimator-weighting; aux_objective, driver-side
+E2ELoss(loss_fn=HTLoss) with applied-batches + weight/area-correlation
+tripwire). Weights 1/p from exp000 per-scale recall (4.37/1.67/1.37),
+mean-1 normalised per batch; control = same weights permuted across
+positives (placebo). Discriminators: small-class AP50 must rise and exceed
+large-class change, every seed. Gates: dryrun PASS (corr -0.21 mech vs
+-0.015 control), lossdiff PASS (loss 72.6 -> 63.2, cls-grad cosine 0.994),
+tinyprobe PASS (ratio 0.74, 400 applied batches).
+
+
+2026-09-09  d6c9b39
+fix: exp004 driver syntax (comment broke a line continuation); pipeline_local prints FAILED on step failure
+
+
+2026-09-09  b9390b9
+exp004: Horvitz-Thompson loss reweighting — Kill
+Screen KILL at seed 42: -0.0114 mAP50 (2.3x floor, negative). Loss verified
+applied (32,480 calls, weight-area corr -0.37). Zero-sum trade: small recall
++0.026, small classes +0.007..+0.009 AP50; medium/large recall -0.066/-0.054,
+vehicles -0.012..-0.033. Discriminators passed: the estimator correction is
+exactly what happened, and it is net harmful (ins_009). Supports exp001's
+reading: the missing computation is resolution, not emphasis. 0.75 GPU-h;
+70 min wall-clock regret (driver syntax error, logged in cwm).
+
+
+2026-09-09  8433c5c
+feat: exp005 multi-hypothesis decision at P3 — tournament, prereg, driver, gates passed
+Ledger question after exp001/003/004: finer evidence or more decision
+slots? Measured: 21.5% of eval GT centres share a stride-8 cell (7.8% at
+stride 4). Mechanism (target tracking / mixture outputs): K=4 sub-cell
+hypotheses per P3 cell via pixel-shuffle of the output convs onto a virtual
+stride-4 grid; evidence stays at stride 8; Detect.stride -> [4,16,32].
++4,308 params, 27,600 anchors. Control: adapter GenericResidualConv on the
+P3 cls outputs of both heads (+4,304, 0.999x). Pre-registered slot-account
+reading vs exp001's small-class gain (>=0.5x supports slots, <0.25x
+supports evidence). Gates: dryrun PASS, gradcheck PASS, tinyprobe PASS
+(1.13; surgery verified on trainer.model + EMA).
+
+
+2026-09-09  c80bfa0
+exp005: multi-hypothesis decision at P3 — Reject
+Seeds +0.0039/+0.0012/+0.0040 mAP50 (mean +0.0030, 0.6x floor); P9 gate
+SHUT. Per-unit F1 vs baseline -0.0033, CI [-0.0054,-0.0013], p=0.001,
+unfavorable on all seeds; small recall@.25 fell on all seeds. Slot-account
+reading: 0.26x of exp001's small-class gain (pre-registered: undetermined
+at the 0.25 boundary; point estimate favours the evidence account).
+ins_010. 4.4 GPU-h. Phase-1 spend 32.1 of 60 GPU-h.
+
+
+2026-09-09  8de82f4
+feat: exp006 polyphase evidence route — tournament, prereg, driver, gates passed
+Third leg of the exp001 decomposition: stride-4 EVIDENCE at stride-8
+decision density. Backbone P2 -> space-to-depth (4 polyphase components,
+multirate signal processing) -> 1x1 conv (32 ch) -> P3 fusion concat.
++10,304 params, forward 1.1x, no extra anchors. Control: same 32 channels
+from the stride-8 P3 feature via two 1x1 convs (+11,184, 1.085x).
+Pre-registered: >= 0.5x of exp001's small-class AP50 gain supports the
+evidence account; < 0.25x refutes it. Gates: dryrun PASS (Focus only in
+mech, strides [8,16,32] both), gradcheck PASS, tinyprobe PASS (1.14).
+
+
+2026-09-09  ece0d97
+exp006: polyphase evidence route — Reject
+Seeds -0.0006/+0.0000/+0.0011 mAP50 (mean +0.0002); P9 gate SHUT. Per-unit
+F1 +0.0001, CI [-0.0018,+0.0022], p=0.90, per-seed means not same-sign ->
+Reject (classify rule tightened: Hold requires same sign on every seed).
+Evidence-account reading REFUTED: 0.08x of exp001's small-class gain.
+Decomposition closed (ins_011): the P2 head's gain is the conjunction of
+stride-4 evidence and a stride-4 decision grid. 2.2 GPU-h; Phase-1 spend
+34.4 of 60.
+
+
+2026-09-09  a8a6620
+feat: exp007 sibling-pair margin objective — tournament, prereg, driver, gates passed
+The one untouched failure mode: fm_sibling_class_confusion (baseline pooled
+rate 0.110-0.111; van->car 0.58-0.61, bicycle->motor 0.56-0.58). Mechanism
+(coding theory / ECOC): softplus margin on the one logit bit separating each
+measured sibling pair, lambda 0.5, margin 2.0, zero params. Control: same
+loss on a fixed random non-sibling pairing (placebo). Discriminators:
+pooled sibling-confusion rate must fall and worst-5 class AP50 must rise on
+every seed. Gates: dryrun PASS (term 2.11, 2,375 paired positives/batch),
+lossdiff PASS (cls-grad cosine 0.965), tinyprobe PASS (1.00).
+
+
+2026-09-10  b274c8c
+exp007: sibling-pair margin objective — Kill
+Screen KILL at seed 42: -0.0072 mAP50. Margin verified applied (193M paired
+positives) and never reached (mean term 0.85); sibling-confusion rate
+unchanged 0.1104 vs 0.1100; AP50 down on 8/10 classes. Both discriminators
+failed. ins_012: sibling confusion is a resolution problem, not a decision-
+boundary one. 0.75 GPU-h; Phase-1 spend 35.2 of 60.
+
+
+2026-09-10  ba282d5
+docs: Phase-1 report — Winner delivered (exp001), decomposition closed, 35.2 GPU-h
+
+
+2026-09-10  ea54f17
+feat: cross-dataset confirmation track, Pascal VOC no-regression leg for exp001
+Train VOC07+12 trainval (16,551), frozen eval VOC07 test (4,952, difficult
+excluded), val500 subset for curves, last.pt lock. Same pre-registered
+budget rule (200-epoch probe), baseline x3 and P2 x3 seeds, per-image F1
+on all eval units. No-regression bar pre-registered: seed-avg mAP50 delta
+>= -1x VOC floor AND per-unit CI not entirely below 0. Wiring check: both
+yamls train/eval (1.7 / 2.3 min per epoch).
+
+
+2026-09-10  dbbd4e7
+fix: VOC driver 'finish' — re-run final eval when the eval label-cache race kills a completed stage
+
+
+2026-09-10  75ee51c
+docs: user order — continue Phase-1 until a cross-domain Winner; exp008 tournament (heavy structural space)
+
+
+2026-09-10  6ee1278
+feat: exp008 SPRT cascade — module, prereg, driver, classify; dryrun + gradcheck passed
+Sequential evidence accumulation (Wald 1945) to stride 4 on the undecided
+band: stage-1 head unchanged; cells with one2one objectness >= 0.5 decided;
+top 25% of the rest get a second sample (4x4 P2 window + P3 cell -> conv
+trunk -> 4 sub-cell decisions on a virtual stride-4 level; sub-cell cls
+logit = stage-1 logit + residual). +122,716 params (4.9%). Control: same
+network on a random 25% of cells (placebo selection, identical params and
+compute). dryrun PASS (live virtual anchors 0.25 both), gradcheck PASS.
+Launcher armed: tinyprobe + pipeline start when the VOC chain finishes.
+
+
+2026-09-11  eaae958
+confirm_voc: P2 evidence fusion — NO-REGRESSION FAIL on Pascal VOC
+Seed-avg mAP50 -0.0063 (floor 0.0085, bar (a) passes); per-image F1 -0.0050,
+bootstrap CI [-0.009,-0.001] entirely below 0 (bar (b) FAILS), Wilcoxon
+p=0.056; small recall down on every seed. With v5's COCO-2k -0.022 the
+mechanism is a small-object specialisation; claim stays 'a VisDrone Winner'
+(ins_013). SKU-110K leg not run. 20.4 GPU-h.
+
+
+2026-09-11  36fa2f7
+fix: SPRTDetect handles the fused inference path (Detect.fuse drops one2many); exp008 tinyprobe PASS (0.98)
+
+
+2026-09-11  49326fa
+feat: scripts/watchdog.sh — deterministic 15-min health check (chain alive, GPU busy, no FAILED/Traceback, logs advancing)
+
+
+2026-09-11  7990f98
+fix(watchdog): GPU idle means low util and no memory held, not one 0% sample
+
+
+2026-09-11  1ae71f3
+fix(watchdog): 3 min grace after a stage starts before calling the GPU idle
+
+
+2026-09-11  81c2e47
+exp008: SPRT cascade — Reject
+
+
+2026-09-11  31b35d4
+feat: exp009 P4 retry of exp008 — SPRT cascade with parent masking; gradcheck/dryrun PASS, launched
+
+
+2026-09-11  06f8931
+feat: exp010 sparse second sample with independent stride-4 decision (C22); gradcheck/dryrun PASS, queued behind exp009
+
+
+2026-09-12  32a33e7
+fix(sprtcascade): class-level defaults for parent/accumulate so exp008/exp009 checkpoints load
+
+
+2026-09-12  8c5f188
+exp009: SPRT cascade retry (parent masked) — Reject
+
+
+2026-09-12  a6c2c43
+feat: exp011 band-gated stride-4 decision level (C24); ins_016 band coverage; gradcheck/dryrun PASS, queued behind exp010
+
+
+2026-09-12  1fbe606
+fix(watchdog): GPU idle must hold across two samples (epoch boundary frees memory briefly)
+
+
+2026-09-12  4ac80b2
+exp010: sparse cascade, independent stride-4 decision — Reject (P2 saturation: sequential-evidence @ head.detect)
+
+
+2026-09-13  ee31880
+fix(pipeline_local): run control legs sequentially; exp011 finish_control for the OOM'd seed
+
+
+2026-09-13  6ee9c45
+feat: exp011 P11 chain (sealed seeds after the control leg; control replicates iff P9 margin < 2x floor)
+
+
+2026-09-13  5f7227c
+fix(watchdog): always sample GPU util for the status line
+
+
+2026-09-13  c81534e
+fix(watchdog): track the newest non-empty chain log
+
+
+2026-09-13  c1bb902
+fix(watchdog): finished/failed decided by the last log line (chains resume by appending)
+
+
+2026-09-13  84aabe7
+exp011: band-gated stride-4 decision level — Provisional Winner
+
+
+2026-09-14  fdfe561
+exp011: band-gated stride-4 decision level — Winner
+
+
+2026-09-14  743ddb5
+feat: VOC no-regression leg for exp011 (bandgate variant via SurgeryTrainer, baseline legs reused); ins_018
+
+
+2026-09-14  dca5619
+fix(watchdog): recognise any chain script under trajectory/scratch as alive
+
+
+2026-09-14  50cb0f2
+feat: SKU-110K WIN leg for exp011 (dataset locks, driver, prereg, chain queued behind the VOC leg)
+
+
+2026-09-14  5301baf
+confirm_voc: exp011 band-gated level passes the VOC no-regression bar (ins_019)
+
+
+2026-09-14  96bce3b
+index: confirmation_track per experiment; exp011 VOC PASS, SKU-110K running; cost log
+
+
+2026-09-14  d1ea1f5
+fix: batch-chunked TaskAlignedAssigner OOM path (exact); SKU-110K bandgate stage relaunched (CPU fallback was ~95 min/epoch)
+
+
+2026-09-15  95738ec
+fix(confirm_sku): skip the one truncated eval JPEG in the per-unit metric (validator ignores it too); chain relaunched
+
+
+2026-09-15  1c9ca65
+fix(watchdog): ignore the known truncated-JPEG read warning
+
+
+2026-09-15  f8338d2
+confirm_sku: exp011 band-gated level FAILS the SKU-110K win bar (ins_020); ungated-level diagnostic launched
+
+
+2026-09-15  76babf3
+fix(confirm): band coverage measured on the square grid (predict's rectangular grid mis-indexed cells); ins_019/ins_020 mechanism text corrected; verdicts unchanged
+
+
+2026-09-15  1c4372e
+docs(insights): ins_019/ins_020 mechanism text corrected to the square-grid coverage (the previous commit's message claimed this; the edit had failed)
+
+
+2026-09-15  84d3e92
+confirm_sku: diagnostic — the ungated stride-4 level is neutral on SKU-110K; the band gating is the loss (ins_021)
+
+
+2026-09-16  1103a61
+exp011: prior-art search appended to the novelty audit (QueryDet, ESOD, WaldBoost, Dynamic Zoom-in, ViCrop-Det); novelty claim narrowed
+
+
+2026-09-16  1179992
+record: VisDrone val-split-only evaluation of baseline and exp011 (five seeds each) for leaderboard comparability
+
+
