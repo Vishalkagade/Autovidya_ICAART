@@ -51,8 +51,6 @@ agree with the verdict vocabulary of `program.md`.
 - Training logs and the rendered dataset lists. The lists are reproduced by
   `setup/create_visdrone_lists.py` from a VisDrone copy, and their sha256
   fingerprints in `visdrone_manifest.json` let a reader check the result.
-- Work after the eleven experiments (refinement of the Winner), which the
-  paper does not report.
 
 ## Requirements
 
