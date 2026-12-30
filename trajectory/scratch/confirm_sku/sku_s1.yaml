@@ -1,0 +1,5 @@
+path: <DATASET_ROOT>/SKU-110K
+train: <REPO>/trajectory/scratch/confirm_sku/sku_train.txt
+val: <REPO>/trajectory/scratch/confirm_sku/sku_val.txt
+names:
+  0: object

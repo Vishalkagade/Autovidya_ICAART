@@ -1,4 +1,4 @@
-# Commit log of the trajectory (date, hash, message). Author names and commit trailers removed for review.
+# Commit log of the trajectory (date, hash, message). Author names and commit trailers removed.
 # One commit per experiment carries the verdict in its message. Later refinement commits (not part of the paper) are omitted.
 
 2026-08-21  3e517f9
